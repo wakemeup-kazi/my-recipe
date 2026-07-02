@@ -1,0 +1,584 @@
+```html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>おうちレシピ手帖</title>
+    <style>
+        :root {
+            --bg-color: #f7f5f0;
+            --card-bg: #ffffff;
+            --text-color: #4a4a4a;
+            --primary-color: #8fa89b;
+            --primary-hover: #7b9487;
+            --accent-color: #dcae96;
+            --accent-hover: #c99b83;
+            --danger-color: #e2b2b2;
+            --danger-hover: #cf9c9c;
+            --border-color: #e1dbd6;
+            --tag-bg: #f0ede6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px dashed var(--border-color);
+        }
+
+        header h1 {
+            font-size: 24px;
+            color: var(--primary-color);
+            letter-spacing: 1px;
+        }
+
+        header p {
+            font-size: 14px;
+            color: #8c8c8c;
+            margin-top: 5px;
+        }
+
+        .app-layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .app-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: var(--text-color);
+            border-left: 4px solid var(--primary-color);
+            padding-left: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input[type="text"],
+        input[type="url"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background-color: #faf9f6;
+            color: var(--text-color);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus,
+        input[type="url"]:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--primary-color);
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            transition: background-color 0.2s, transform 0.1s;
+            font-size: 14px;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 10px 15px;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 8px 12px;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: #5a3e3e;
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        .btn-danger:hover {
+            background-color: var(--danger-hover);
+        }
+
+        .category-management-list {
+            list-style: none;
+            max-height: 180px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 5px;
+        }
+
+        .category-management-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 10px;
+            border-bottom: 1px solid #f1eeea;
+            font-size: 13px;
+        }
+
+        .category-management-list li:last-child {
+            border-bottom: none;
+        }
+
+        .filter-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .filter-btn {
+            background-color: #eae6df;
+            color: var(--text-color);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            border: 1px solid transparent;
+        }
+
+        .filter-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .filter-btn:hover:not(.active) {
+            background-color: #ded9d1;
+        }
+
+        .recipe-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .recipe-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .recipe-header {
+            margin-bottom: 12px;
+        }
+
+        .recipe-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #333333;
+            word-break: break-all;
+        }
+
+        .recipe-tag {
+            display: inline-block;
+            background-color: var(--tag-bg);
+            color: #6e6b64;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .recipe-memo {
+            font-size: 13px;
+            color: #666666;
+            margin-bottom: 15px;
+            white-space: pre-wrap;
+            word-break: break-all;
+            flex-grow: 1;
+        }
+
+        .recipe-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--border-color);
+        }
+
+        .recipe-link {
+            font-size: 13px;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .recipe-link:hover {
+            text-decoration: underline;
+        }
+
+        .recipe-link::after {
+            content: " ↗";
+            font-size: 11px;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #8c8c8c;
+            padding: 40px;
+            grid-column: 1 / -1;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>おうちレシピ手帖</h1>
+        <p>今日のごはん、お気に入りのレシピをすっきり整理</p>
+    </header>
+
+    <div class="app-layout">
+        <!-- 左サイドバー: 登録 & カテゴリ編集 -->
+        <aside>
+            <!-- レシピ登録パネル -->
+            <div class="panel">
+                <h2>レシピを登録</h2>
+                <form id="recipe-form">
+                    <div class="form-group">
+                        <label for="recipe-title">レシピ名 *</label>
+                        <input type="text" id="recipe-title" required placeholder="例：肉じゃが">
+                    </div>
+                    <div class="form-group">
+                        <label for="recipe-category">カテゴリ</label>
+                        <select id="recipe-category">
+                            <!-- JSで動的に追加されます -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="recipe-url">URL</label>
+                        <input type="url" id="recipe-url" placeholder="例：https://cookpad.com/... ">
+                    </div>
+                    <div class="form-group">
+                        <label for="recipe-memo">メモ</label>
+                        <textarea id="recipe-memo" rows="3" placeholder="作り方のコツや、必要な材料など"></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary">レシピを追加</button>
+                </form>
+            </div>
+
+            <!-- カテゴリ編集パネル -->
+            <div class="panel">
+                <h2>カテゴリを編集</h2>
+                <ul id="category-list" class="category-management-list">
+                    <!-- JSで動的に追加されます -->
+                </ul>
+                <form id="category-form">
+                    <div class="form-group" style="display: flex; gap: 8px; margin-bottom: 0;">
+                        <input type="text" id="new-category" required placeholder="新しいカテゴリ名" style="flex: 1;">
+                        <button type="submit" class="btn-secondary">追加</button>
+                    </div>
+                </form>
+            </div>
+        </aside>
+
+        <!-- 右メインエリア: フィルター & レシピ一覧 -->
+        <main>
+            <!-- フィルターエリア -->
+            <div class="filter-section" id="filter-buttons">
+                <!-- JSで動的に追加されます -->
+            </div>
+
+            <!-- レシピ一覧 -->
+            <div class="recipe-grid" id="recipe-grid">
+                <!-- JSで動的に追加されます -->
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    // デフォルトのカテゴリ設定
+    const DEFAULT_CATEGORIES = ['主食', '主菜', '副菜', 'スープ', 'デザート', 'その他'];
+
+    // データの読み込み
+    let recipes = JSON.parse(localStorage.getItem('recipes')) || [];
+    let categories = JSON.parse(localStorage.getItem('categories')) || DEFAULT_CATEGORIES;
+    let currentFilter = 'すべて';
+
+    // DOM要素の取得
+    const recipeForm = document.getElementById('recipe-form');
+    const recipeTitleInput = document.getElementById('recipe-title');
+    const recipeCategorySelect = document.getElementById('recipe-category');
+    const recipeUrlInput = document.getElementById('recipe-url');
+    const recipeMemoInput = document.getElementById('recipe-memo');
+
+    const categoryForm = document.getElementById('category-form');
+    const newCategoryInput = document.getElementById('new-category');
+    const categoryList = document.getElementById('category-list');
+
+    const filterButtonsContainer = document.getElementById('filter-buttons');
+    const recipeGrid = document.getElementById('recipe-grid');
+
+    // ローカルストレージに保存する関数
+    function saveData() {
+        localStorage.setItem('recipes', JSON.stringify(recipes));
+        localStorage.setItem('categories', JSON.stringify(categories));
+    }
+
+    // カテゴリセレクトボックスの更新
+    function updateCategorySelects() {
+        recipeCategorySelect.innerHTML = '';
+        categories.forEach(category => {
+            const option = document.createElement('option');
+            option.value = category;
+            option.textContent = category;
+            recipeCategorySelect.appendChild(option);
+        });
+    }
+
+    // カテゴリ管理リストの更新
+    function updateCategoryManagementList() {
+        categoryList.innerHTML = '';
+        categories.forEach((category, index) => {
+            const li = document.createElement('li');
+            li.innerHTML = `
+                <span>${category}</span>
+                <button class="btn-danger" onclick="deleteCategory(${index})">削除</button>
+            `;
+            categoryList.appendChild(li);
+        });
+    }
+
+    // フィルターボタンの更新
+    function updateFilterButtons() {
+        filterButtonsContainer.innerHTML = '';
+        
+        // 「すべて」ボタンを追加
+        const allBtn = document.createElement('button');
+        allBtn.className = `filter-btn ${currentFilter === 'すべて' ? 'active' : ''}`;
+        allBtn.textContent = 'すべて';
+        allBtn.addEventListener('click', () => {
+            currentFilter = 'すべて';
+            updateUI();
+        });
+        filterButtonsContainer.appendChild(allBtn);
+
+        // 各カテゴリのフィルターボタンを追加
+        categories.forEach(category => {
+            const btn = document.createElement('button');
+            btn.className = `filter-btn ${currentFilter === category ? 'active' : ''}`;
+            btn.textContent = category;
+            btn.addEventListener('click', () => {
+                currentFilter = category;
+                updateUI();
+            });
+            filterButtonsContainer.appendChild(btn);
+        });
+    }
+
+    // レシピカードの描画
+    function updateRecipeList() {
+        recipeGrid.innerHTML = '';
+
+        // 現在のフィルターに合わせてレシピを絞り込む
+        const filteredRecipes = currentFilter === 'すべて' 
+            ? recipes 
+            : recipes.filter(recipe => recipe.category === currentFilter);
+
+        if (filteredRecipes.length === 0) {
+            recipeGrid.innerHTML = '<div class="empty-message">レシピがありません</div>';
+            return;
+        }
+
+        filteredRecipes.forEach(recipe => {
+            const card = document.createElement('div');
+            card.className = 'recipe-card';
+
+            const formattedMemo = recipe.memo ? recipe.memo.replace(/\n/g, '<br>') : '';
+            const linkHTML = recipe.url 
+                ? `<a href="${recipe.url}" target="_blank" rel="noopener noreferrer" class="recipe-link">作り方を見る</a>` 
+                : '<span></span>';
+
+            card.innerHTML = `
+                <div class="recipe-header">
+                    <h3 class="recipe-title">${escapeHTML(recipe.title)}</h3>
+                    <span class="recipe-tag">${escapeHTML(recipe.category)}</span>
+                </div>
+                <div class="recipe-memo">${formattedMemo ? escapeHTML(recipe.memo) : '<span style="color:#ccc; font-style:italic;">メモなし</span>'}</div>
+                <div class="recipe-footer">
+                    ${linkHTML}
+                    <button class="btn-danger" onclick="deleteRecipe('${recipe.id}')">削除</button>
+                </div>
+            `;
+            recipeGrid.appendChild(card);
+        });
+    }
+
+    // エスケープ処理（XSS対策）
+    function escapeHTML(str) {
+        return str
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    // 全体のUIを最新の状態に更新
+    function updateUI() {
+        updateCategorySelects();
+        updateCategoryManagementList();
+        updateFilterButtons();
+        updateRecipeList();
+    }
+
+    // レシピの追加
+    recipeForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const newRecipe = {
+            id: Date.now().toString(),
+            title: recipeTitleInput.value.trim(),
+            category: recipeCategorySelect.value,
+            url: recipeUrlInput.value.trim(),
+            memo: recipeMemoInput.value.trim()
+        };
+
+        recipes.push(newRecipe);
+        saveData();
+        updateRecipeList();
+
+        recipeForm.reset();
+    });
+
+    // レシピの削除
+    window.deleteRecipe = function(id) {
+        if (confirm('このレシピを削除してもよろしいですか？')) {
+            recipes = recipes.filter(recipe => recipe.id !== id);
+            saveData();
+            updateRecipeList();
+        }
+    };
+
+    // カテゴリの追加
+    categoryForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const newCat = newCategoryInput.value.trim();
+
+        if (newCat && !categories.includes(newCat)) {
+            categories.push(newCat);
+            saveData();
+            updateUI();
+            newCategoryInput.value = '';
+        } else {
+            alert('そのカテゴリは既に存在するか、入力が正しくありません。');
+        }
+    });
+
+    // カテゴリの削除
+    window.deleteCategory = function(index) {
+        const categoryToDelete = categories[index];
+        if (confirm(`カテゴリ「${categoryToDelete}」を削除しますか？※このカテゴリを持つレシピは「その他」（存在しない場合はデフォルトのカテゴリ）に移動します。`)) {
+            
+            // カテゴリをリストから削除
+            categories.splice(index, 1);
+            
+            // 削除されたカテゴリに属していたレシピを保護
+            const fallbackCategory = categories.length > 0 ? categories[0] : '未分類';
+            if (!categories.includes('未分類') && fallbackCategory === '未分類') {
+                categories.push('未分類');
+            }
+
+            recipes = recipes.map(recipe => {
+                if (recipe.category === categoryToDelete) {
+                    recipe.category = fallbackCategory;
+                }
+                return recipe;
+            });
+
+            // 現在のフィルターが削除されたカテゴリを指していたらリセット
+            if (currentFilter === categoryToDelete) {
+                currentFilter = 'すべて';
+            }
+
+            saveData();
+            updateUI();
+        }
+    };
+
+    // 初期起動時の処理
+    updateUI();
+</script>
+
+</body>
+</html>
+```
